@@ -85,6 +85,9 @@
          color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;display:none;max-width:92vw;text-align:center}
   .toast.show{display:block}
   h2.sec{font-size:18px;margin:4px 2px 12px}
+  .btn-red{background:#c62828;color:#fff}
+  .btn-sm{padding:10px;font-size:14px}
+  .admin-item p{margin:4px 0;font-size:14px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -185,6 +188,7 @@
     <div class="stat"><div class="ico">💳</div><div class="cap">টোটাল উইথড্র</div><div class="val" id="stWd">৳0</div></div>
     <div class="stat"><div class="ico">📺</div><div class="cap">টোটাল বিজ্ঞাপন</div><div class="val" id="stAds">0</div></div>
   </div>
+  <button class="btn btn-green" id="adminBtn" style="display:none;margin-bottom:14px" onclick="openAdmin()">🛠 Admin Panel</button>
   <div class="card">
     <h3 style="margin-bottom:10px">📖 কাজের নিয়ম ও শর্তাবলী</h3>
     <ul class="rules">
@@ -197,6 +201,17 @@
       <li>ভুল নম্বর বা অ্যাড্রেস দিলে পেমেন্ট হারালে কর্তৃপক্ষ দায়ী থাকবে না।</li>
     </ul>
   </div>
+</section>
+
+<!-- অ্যাডমিন -->
+<section class="page" id="page-admin">
+  <h2 class="sec">🛠 Admin Panel</h2>
+  <div class="grid2" id="adminStats"></div>
+  <h2 class="sec">🏦 উইথড্র রিকোয়েস্ট</h2>
+  <div id="adminWithdraws"><p class="muted">লোড হচ্ছে...</p></div>
+  <h2 class="sec">🎯 কাজের প্রুফ</h2>
+  <div id="adminProofs"><p class="muted">লোড হচ্ছে...</p></div>
+  <button class="btn btn-green" onclick="go('profile')">⬅️ প্রোফাইলে ফিরুন</button>
 </section>
 
 <nav class="tabbar">
@@ -254,7 +269,8 @@ function toast(msg){
 async function api(path, body){
   const opt = body ? {method:"POST", headers:{"Content-Type":"application/json"},
                       body: JSON.stringify(Object.assign({uid:me.uid, name:me.name,
-                        username:me.username, initData: tg ? tg.initData : ""}, body))}
+                        username:me.username, initData: tg ? tg.initData : "",
+                        init_data: tg ? tg.initData : ""}, body))}
                    : {};
   const r = await fetch(path, opt);
   return r.json();
@@ -385,6 +401,57 @@ function copyRef(){
   const link = "https://t.me/" + BOT_USERNAME + "?startapp=ref_" + me.uid;
   if (navigator.clipboard) navigator.clipboard.writeText(link);
   toast("রেফার লিংক কপি হয়েছে: " + link);
+}
+
+const ADMIN_ID = 8276756539;
+if (me.uid === ADMIN_ID) document.getElementById("adminBtn").style.display = "block";
+const esc = v => String(v ?? "").replace(/[&<>"']/g, ch =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const fmtDate = ts => ts ? new Date(ts*1000).toLocaleString("bn-BD") : "";
+async function openAdmin(){ go("admin"); loadAdmin(); }
+async function loadAdmin(){
+  const [ov, wd, pf] = await Promise.all([
+    api("/api/admin/overview", {}), api("/api/admin/withdraws", {}), api("/api/admin/proofs", {})]);
+  if (!ov.ok){ toast(ov.error || "Admin panel load hoyni"); return; }
+  const o = ov.overview;
+  document.getElementById("adminStats").innerHTML = [
+    ["👥","মোট ইউজার",o.total_users],["💰","মোট ব্যালেন্স (দেনা)",fmt(o.total_balance)],
+    ["🏦","পেন্ডিং উইথড্র",o.pending_withdraws+" টি ("+fmt(o.pending_withdraw_amount)+")"],
+    ["🎯","পেন্ডিং প্রুফ",o.pending_proofs],["📺","আজকের অ্যাড ভিউ",o.ads_today]
+  ].map(x=>`<div class="stat"><div class="ico">${x[0]}</div><div class="cap">${x[1]}</div><div class="val">${x[2]}</div></div>`).join("");
+  const wbox = document.getElementById("adminWithdraws");
+  const pendW = (wd.withdraws||[]).filter(w=>w.status==="pending");
+  wbox.innerHTML = pendW.length ? pendW.map(w=>`<div class="card admin-item">
+    <h3>${fmt(w.amount)} — ${esc(w.method)}</h3>
+    <p>👤 ${esc(w.name||"")} ${w.username?"@"+esc(w.username):""} (আইডি: ${w.user_id})</p>
+    <p>📱 নম্বর/অ্যাড্রেস: <b>${esc(w.account)}</b></p>
+    <p class="muted">🕐 ${fmtDate(w.created)}</p>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="btn btn-green btn-sm" onclick="withdrawAction(${w.id},'paid')">✅ Paid</button>
+      <button class="btn btn-red btn-sm" onclick="withdrawAction(${w.id},'reject')">❌ Reject (ফেরত)</button>
+    </div></div>`).join("")
+    : '<div class="card"><p class="muted">কোনো পেন্ডিং উইথড্র নেই 🎉</p></div>';
+  const pbox = document.getElementById("adminProofs");
+  const pendP = (pf.proofs||[]).filter(x=>x.status==="pending");
+  pbox.innerHTML = pendP.length ? pendP.map(x=>`<div class="card admin-item">
+    <h3>${esc(x.task_title||"কাজ")} — ${fmt(x.reward||0)}</h3>
+    <p>👤 ${esc(x.name||"")} ${x.username?"@"+esc(x.username):""} (আইডি: ${x.user_id})</p>
+    <p>📝 প্রুফ: ${esc(x.proof)}</p>
+    <p class="muted">🕐 ${fmtDate(x.created)}</p>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="btn btn-green btn-sm" onclick="proofAction(${x.id},'approve')">✅ Approve</button>
+      <button class="btn btn-red btn-sm" onclick="proofAction(${x.id},'reject')">❌ Reject</button>
+    </div></div>`).join("")
+    : '<div class="card"><p class="muted">কোনো পেন্ডিং প্রুফ নেই 🎉</p></div>';
+}
+async function withdrawAction(id, action){
+  if (!confirm(action==="paid" ? "টাকা পাঠানো হয়েছে তো? Paid মার্ক করবো?" : "Reject করলে টাকা ইউজারের ব্যালেন্সে ফেরত যাবে। নিশ্চিত?")) return;
+  const r = await api("/api/admin/withdraw-action", {id, action});
+  toast(r.ok ? r.message : r.error); if (r.ok) loadAdmin();
+}
+async function proofAction(id, action){
+  const r = await api("/api/admin/proof-action", {id, action});
+  toast(r.ok ? r.message : r.error); if (r.ok) loadAdmin();
 }
 (async function init(){
   const r = await api("/api/register", {referrer: referrerId()});
