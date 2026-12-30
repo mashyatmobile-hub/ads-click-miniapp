@@ -220,12 +220,12 @@
    Zone ID khali thakle demo countdown dekhabe (test mode).
 const AD_CONFIG = {
   monetag:  { zoneId: "12601132" },
-  adsgram:  { zoneId: "" },
+  adsgram:  { zoneId: "12601132" },
   adsterra: { zoneId: "" }
 };
 const AD_NETWORKS = [
   { id:"monetag",  name:"Monetag",  icon:"🟢" },
-  { id:"adsgram",  name:"Adsgram",  icon:"🟣" },
+  { id:"adsgram",  name:"Adsvideo",  icon:"🎬" },
   { id:"adsterra", name:"Adsterra", icon:"🟠" }
 ];
 const BOT_USERNAME = "realadsclickbot"; // notun bot hole ekhane username bodlao
@@ -338,10 +338,13 @@ async function submitProof(taskId){
 async function watchAd(network){
   const cfg = AD_CONFIG[network];
   if (!cfg.zoneId){ toast("এই অ্যাড নেটওয়ার্ক এখনো চালু হয়নি, শীঘ্রই আসছে"); return; }
-  if (network === "monetag" && cfg.zoneId && typeof window["show_"+cfg.zoneId] === "function"){
+  if ((network === "monetag" || network === "adsgram") && cfg.zoneId && typeof window["show_"+cfg.zoneId] === "function"){
     try {
-      try { await window["show_"+cfg.zoneId](); }
-      catch(e1){ await window["show_"+cfg.zoneId]('pop'); }
+      if (network === "adsgram"){ await window["show_"+cfg.zoneId]('pop'); }
+      else {
+        try { await window["show_"+cfg.zoneId](); }
+        catch(e1){ await window["show_"+cfg.zoneId]('pop'); }
+      }
       const r = await api("/api/ad-view", {network});
       if (r.ok){ state = r.me; render(); toast(r.message); }
       else toast(r.error);
