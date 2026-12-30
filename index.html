@@ -256,7 +256,8 @@ const AD_CONFIG = {
 const AD_NETWORKS = [
   { id:"monetag",  name:"Monetag Ads",  icon:"▶️", badge:"High CPM", cls:"blue" },
   { id:"adsgram",  name:"Adsvideo Ads",  icon:"🎬", badge:"Video Ads", cls:"purple" },
-  { id:"adsterra", name:"Adsterra Ads", icon:"🌐", badge:"Direct Link", cls:"pink" }
+  { id:"adsterra", name:"Adsterra Ads", icon:"🌐", badge:"Direct Link", cls:"pink" },
+  { id:"youtube",  name:"YouTube Video", icon:"📺", badge:"Watch Video", cls:"orange" }
 ];
 const BOT_USERNAME = "realadsclickbot"; // notun bot hole ekhane username bodlao
 
@@ -330,8 +331,8 @@ function render(){
 function renderAds(){
   const box = document.getElementById("adList");
   box.innerHTML = AD_NETWORKS.map(n=>{
-    const seen = state.ads_today[n.id] || 0, lim = state.ad_limits[n.id];
-    const done = seen >= lim;
+    const seen = state.ads_today[n.id] || 0, lim = state.ad_limits[n.id] || 0;
+    const done = lim > 0 && seen >= lim;
     return `<div class="adcard ${n.cls}">
       <span class="adbadge">${n.badge}</span>
       <div class="adlogo">${n.icon}</div>
@@ -361,6 +362,7 @@ async function submitProof(taskId){
   if (r.ok) document.getElementById("proof-"+taskId).value = "";
 }
 async function watchAd(network){
+  if (network === "youtube"){ toast("YouTube ভিডিও শীঘ্রই আসছে"); return; }
   const cfg = AD_CONFIG[network];
   if (!cfg.zoneId){ toast("এই অ্যাড নেটওয়ার্ক এখনো চালু হয়নি, শীঘ্রই আসছে"); return; }
   if ((network === "monetag" || network === "adsgram") && cfg.zoneId && typeof window["show_"+cfg.zoneId] === "function"){
