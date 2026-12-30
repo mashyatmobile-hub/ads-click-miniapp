@@ -47,9 +47,23 @@
   .rowcard h3{font-size:16px}
   .muted{color:#5b7260;font-size:13px}
   .green{color:#2e7d32;font-weight:800}
-  .adcard .head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-  .adlogo{width:46px;height:46px;border-radius:12px;background:#e8f5e9;display:flex;
-          align-items:center;justify-content:center;font-size:24px}
+  #adList{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .adcard{text-align:center;border-radius:26px;padding:16px 12px 18px;position:relative;
+          border:2px solid transparent;box-shadow:0 6px 18px rgba(30,60,40,.10)}
+  .adcard.blue{background:linear-gradient(160deg,#eaf2ff,#f6faff);border-color:#b9d2ff}
+  .adcard.orange{background:linear-gradient(160deg,#fff3e2,#fffaf2);border-color:#ffd9ad}
+  .adcard.purple{background:linear-gradient(160deg,#f1eaff,#faf7ff);border-color:#d3bfff}
+  .adcard.pink{background:linear-gradient(160deg,#ffeef1,#fff8f9);border-color:#ffc2cd}
+  .adbadge{display:inline-block;background:#fff;border-radius:999px;padding:4px 14px;
+           font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:14px}
+  .blue .adbadge{color:#2e7d32}.orange .adbadge{color:#e65100}
+  .purple .adbadge{color:#6a1b9a}.pink .adbadge{color:#c62828}
+  .adlogo{width:72px;height:72px;border-radius:50%;background:#fff;margin:0 auto 14px;display:flex;
+          align-items:center;justify-content:center;font-size:34px;box-shadow:0 4px 14px rgba(0,0,0,.10)}
+  .adcard h3{font-size:19px;margin-bottom:6px}
+  .adcard .per{color:#37474f;font-weight:600;margin-bottom:6px}
+  .adcard .lim{color:#455a64;font-weight:700;margin-bottom:16px}
+  .adcard .btn{border-radius:999px;padding:13px 0;font-size:16px}
   .bar{height:10px;background:#e0e8e0;border-radius:999px;overflow:hidden;margin:8px 0 12px}
   .bar>i{display:block;height:100%;background:linear-gradient(90deg,#66bb6a,#2e7d32);border-radius:999px}
   .taskcard h3{margin-bottom:4px}
@@ -239,9 +253,9 @@ const AD_CONFIG = {
   adsterra: { zoneId: "" }
 };
 const AD_NETWORKS = [
-  { id:"monetag",  name:"Monetag",  icon:"🟢" },
-  { id:"adsgram",  name:"Adsvideo",  icon:"🎬" },
-  { id:"adsterra", name:"Adsterra", icon:"🟠" }
+  { id:"monetag",  name:"Monetag Ads",  icon:"▶️", badge:"High CPM", cls:"blue" },
+  { id:"adsgram",  name:"Adsvideo Ads",  icon:"🎬", badge:"Video Ads", cls:"purple" },
+  { id:"adsterra", name:"Adsterra Ads", icon:"🌐", badge:"Direct Link", cls:"pink" }
 ];
 const BOT_USERNAME = "realadsclickbot"; // notun bot hole ekhane username bodlao
 
@@ -317,14 +331,14 @@ function renderAds(){
   box.innerHTML = AD_NETWORKS.map(n=>{
     const seen = state.ads_today[n.id] || 0, lim = state.ad_limits[n.id];
     const done = seen >= lim;
-    return `<div class="card adcard">
-      <div class="head"><div class="adlogo">${n.icon}</div>
-        <div class="grow"><h3>${n.name}</h3>
-        <div class="muted">প্রতি ভিউ <span class="green">৳${state.ad_reward.toFixed(2)}</span></div></div>
-        <b>${seen}/${lim}</b></div>
-      <div class="bar"><i style="width:${lim?seen/lim*100:0}%"></i></div>
+    return `<div class="adcard ${n.cls}">
+      <span class="adbadge">${n.badge}</span>
+      <div class="adlogo">${n.icon}</div>
+      <h3>${n.name}</h3>
+      <div class="per">প্রতি ভিউ ৳ ${state.ad_reward.toFixed(2)}</div>
+      <div class="lim">লিমিট: ${seen}/${lim}</div>
       <button class="btn btn-green" ${done?"disabled":""} onclick="watchAd('${n.id}')">
-        ${done ? "আজকের লিমিট শেষ" : "▶️ অ্যাড দেখুন"}</button></div>`;
+        ${done ? "লিমিট শেষ" : "অ্যাড দেখুন"}</button></div>`;
   }).join("");
 }
 async function loadTasks(){
