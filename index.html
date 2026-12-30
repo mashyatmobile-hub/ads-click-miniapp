@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Ads Click</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="//libtl.com/sdk.js" data-zone="12601132" data-sdk="show_12601132"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
@@ -219,7 +220,7 @@
    Zone ID khali thakle demo countdown dekhabe (test mode).
    Monetag: zone id, Gigapub: project id, Adsgram: block id, Adsterra: direct link */
 const AD_CONFIG = {
-  monetag:  { zoneId: "" },
+  monetag:  { zoneId: "12601132" },
   gigapub:  { zoneId: "" },
   adsgram:  { zoneId: "" },
   adsterra: { zoneId: "" }
@@ -331,8 +332,17 @@ async function submitProof(taskId){
   toast(r.ok ? r.message : r.error);
   if (r.ok) document.getElementById("proof-"+taskId).value = "";
 }
-function watchAd(network){
+async function watchAd(network){
   const cfg = AD_CONFIG[network];
+  if (network === "monetag" && cfg.zoneId && typeof window["show_"+cfg.zoneId] === "function"){
+    try {
+      await window["show_"+cfg.zoneId]();
+      const r = await api("/api/ad-view", {network});
+      if (r.ok){ state = r.me; render(); toast(r.message); }
+      else toast(r.error);
+    } catch(e){ toast("অ্যাড দেখা সম্পূর্ণ হয়নি, আবার চেষ্টা করুন"); }
+    return;
+  }
   const modal = document.getElementById("adModal");
   document.getElementById("adModalTitle").textContent =
     network[0].toUpperCase()+network.slice(1) + " অ্যাড চলছে...";
