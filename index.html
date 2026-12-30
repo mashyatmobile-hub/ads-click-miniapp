@@ -233,6 +233,12 @@ const AD_NETWORKS = [
 ];
 const BOT_USERNAME = "realadsclickbot"; // notun bot hole ekhane username bodlao
 
+// Monetag In-App Interstitial: auto ad (6 minute-e 2-ta, 30s biroti, prothom-ta 5s pore)
+window.addEventListener("load", ()=>{
+  if (typeof window.show_12601132 === "function"){
+    window.show_12601132({type:"inApp", inAppSettings:{frequency:2, capping:0.1, interval:30, timeout:5, everyPage:false}}).catch(()=>{});
+  }
+});
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
