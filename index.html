@@ -336,7 +336,8 @@ async function watchAd(network){
   const cfg = AD_CONFIG[network];
   if (network === "monetag" && cfg.zoneId && typeof window["show_"+cfg.zoneId] === "function"){
     try {
-      await window["show_"+cfg.zoneId]();
+      try { await window["show_"+cfg.zoneId](); }
+      catch(e1){ await window["show_"+cfg.zoneId]('pop'); }
       const r = await api("/api/ad-view", {network});
       if (r.ok){ state = r.me; render(); toast(r.message); }
       else toast(r.error);
