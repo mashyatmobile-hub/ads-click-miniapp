@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ads Click</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+       background:#f2f7f2;color:#17301b;padding-bottom:92px}
+  .topbar{position:sticky;top:0;z-index:10;background:#fff;display:flex;align-items:center;
+          gap:10px;padding:10px 14px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+  .avatar{width:42px;height:42px;border-radius:50%;background:#2e7d32;color:#fff;
+          display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+  .topbar .who{flex:1;min-width:0}
+  .topbar .uname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{display:inline-block;background:#e8f5e9;color:#2e7d32;border-radius:999px;
+        padding:2px 10px;font-weight:700;font-size:13px;margin-top:2px}
+  .page{display:none;padding:14px}
+  .page.active{display:block}
+  .card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;
+        box-shadow:0 2px 10px rgba(46,125,50,.08)}
+  .hero{background:linear-gradient(135deg,#43a047,#1b5e20);color:#fff;border-radius:22px;
+        padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
+  .hero .label{opacity:.9;font-size:14px}
+  .hero .amount{font-size:42px;font-weight:800;line-height:1.15}
+  .hero .usd{display:inline-block;background:rgba(0,0,0,.25);border-radius:999px;
+             padding:3px 12px;font-size:13px;margin:6px 0 16px}
+  .hero .bird{position:absolute;right:14px;top:16px;font-size:54px}
+  .btnrow{display:flex;gap:10px}
+  .btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+  .btn-light{background:#fff;color:#17301b}
+  .btn-dark{background:#123d17;color:#fff}
+  .btn-green{background:#2e7d32;color:#fff;width:100%}
+  .btn:disabled{opacity:.45}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border-radius:16px;padding:14px 10px;text-align:center;
+        box-shadow:0 2px 10px rgba(46,125,50,.08);border-top:4px solid #66bb6a}
+  .stat .ico{font-size:26px}
+  .stat .cap{color:#5b7260;font-size:13px;margin:4px 0}
+  .stat .val{color:#2e7d32;font-weight:800;font-size:19px}
+  .rowcard{display:flex;align-items:center;gap:12px}
+  .rowcard .grow{flex:1}
+  .rowcard h3{font-size:16px}
+  .muted{color:#5b7260;font-size:13px}
+  .green{color:#2e7d32;font-weight:800}
+  .adcard .head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .adlogo{width:46px;height:46px;border-radius:12px;background:#e8f5e9;display:flex;
+          align-items:center;justify-content:center;font-size:24px}
+  .bar{height:10px;background:#e0e8e0;border-radius:999px;overflow:hidden;margin:8px 0 12px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,#66bb6a,#2e7d32);border-radius:999px}
+  .taskcard h3{margin-bottom:4px}
+  .taskcard a{color:#2e7d32;font-weight:700;word-break:break-all}
+  textarea,input,select{width:100%;border:1.5px solid #cfe3d0;border-radius:12px;padding:12px;
+        font-size:15px;margin:8px 0 12px;background:#fbfefb;font-family:inherit}
+  .methods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0 14px}
+  .method{border:2px solid #cfe3d0;border-radius:14px;padding:14px 6px;text-align:center;
+          cursor:pointer;font-weight:700;background:#fff}
+  .method.sel{border-color:#2e7d32;background:#e8f5e9;color:#2e7d32}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .preset{border:1.5px solid #a5d6a7;color:#2e7d32;background:#fff;border-radius:999px;
+          padding:7px 16px;font-weight:700;cursor:pointer}
+  .cond{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #dcebdd;font-size:14px}
+  .profile-head{text-align:center;background:#eef7ee;border:1px solid #d7ecd8}
+  .profile-head .avatar{width:84px;height:84px;font-size:34px;margin:6px auto 10px;border:4px solid #66bb6a}
+  .rules li{margin:0 0 9px 18px;line-height:1.55;font-size:14px}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;display:flex;
+          box-shadow:0 -2px 12px rgba(0,0,0,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tab{flex:1;background:none;border:0;cursor:pointer;color:#5b7260;font-size:12px;font-weight:600;
+       display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-family:inherit}
+  .tab .ico{font-size:22px;line-height:1}
+  .tab.active{color:#2e7d32}
+  .tab.center .ico{width:54px;height:54px;margin-top:-26px;border-radius:50%;color:#fff;font-size:26px;
+       background:linear-gradient(135deg,#66bb6a,#2e7d32);display:flex;align-items:center;justify-content:center;
+       box-shadow:0 6px 16px rgba(46,125,50,.4);border:4px solid #fff}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:50;
+         align-items:center;justify-content:center;padding:20px}
+  .modal.show{display:flex}
+  .modal .box{background:#fff;border-radius:20px;padding:26px;text-align:center;max-width:340px;width:100%}
+  .modal .big{font-size:52px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:60;background:#17301b;
+         color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;display:none;max-width:92vw;text-align:center}
+  .toast.show{display:block}
+  h2.sec{font-size:18px;margin:4px 2px 12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="avatar" id="topAvatar">R</div>
+  <div class="who">
+    <div class="uname" id="topName">Ads Click</div>
+    <span class="pill" id="topBalance">৳ 0.00 ($0.0000)</span>
+  </div>
+  <div style="font-size:22px">🔔</div>
+</div>
+
+<!-- হোম -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="bird">🦜</div>
+    <div class="label">আপনার মোট আয়</div>
+    <div class="amount" id="homeBalance">৳ 0.00</div>
+    <span class="usd" id="homeUsd">USD ($0.0000)</span>
+    <div class="btnrow">
+      <button class="btn btn-light" onclick="go('tasks')">⚡ কাজ করুন</button>
+      <button class="btn btn-dark" onclick="go('wallet')">💵 টাকা তুলুন</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="stat"><div class="ico">👥</div><div class="cap">মোট রেফার</div><div class="val" id="homeRef">0</div></div>
+    <div class="stat"><div class="ico">📈</div><div class="cap">আজকের অ্যাড ভিউ</div><div class="val" id="homeAds">0</div></div>
+  </div>
+  <div class="card rowcard" onclick="copyRef()" style="cursor:pointer">
+    <div style="font-size:30px">🧑‍🤝‍🧑</div>
+    <div class="grow"><h3>বন্ধুদের রেফার করুন</h3>
+      <div class="muted">প্রতি রেফারে <span class="green">৳20</span> বোনাস — লিংক কপি করতে ট্যাপ করুন</div></div>
+    <div class="green" style="font-size:22px">›</div>
+  </div>
+  <div class="card">
+    <h3>🎯 রেফার টার্গেট রিওয়ার্ড</h3>
+    <p class="muted" style="margin-top:6px">১০ জন রেফার পূরণ করলেই উইথড্র আনলক হবে। প্রতি রেফারে ৳20 বোনাস সরাসরি ব্যালেন্সে যোগ হয়।</p>
+    <div class="bar"><i id="refBar" style="width:0%"></i></div>
+    <div class="muted" id="refProgress">0 / 10 রেফার</div>
+  </div>
+</section>
+
+<!-- অ্যাড -->
+<section class="page" id="page-ads">
+  <h2 class="sec">📺 অ্যাড দেখে আয় করুন</h2>
+  <div id="adList"></div>
+  <p class="muted">প্রতিটি অ্যাড সম্পূর্ণ দেখলে ৳1.00 ব্যালেন্সে যোগ হবে। দৈনিক লিমিট শেষ হলে পরের দিন আবার দেখতে পারবেন।</p>
+</section>
+
+<!-- কাজ -->
+<section class="page" id="page-tasks">
+  <h2 class="sec">🎯 মাইক্রো কাজ</h2>
+  <div id="taskList"><p class="muted">কাজ লোড হচ্ছে...</p></div>
+</section>
+
+<!-- ওয়ালেট -->
+<section class="page" id="page-wallet">
+  <h2 class="sec">👛 ওয়ালেট</h2>
+  <div class="card">
+    <div class="cond"><span>মোট ব্যালেন্স</span><b class="green" id="walBalance">৳ 0.00</b></div>
+    <div class="cond"><span>সর্বনিম্ন উইথড্র</span><b>৳300</b></div>
+    <div class="cond"><span>রেফার শর্ত (কমপক্ষে ১০ জন)</span><b id="walRef">0 / 10</b></div>
+  </div>
+  <div class="card">
+    <h3>পেমেন্ট মেথড</h3>
+    <div class="methods">
+      <div class="method sel" data-m="bkash" onclick="pickMethod(this)">📱<br>bKash</div>
+      <div class="method" data-m="nagad" onclick="pickMethod(this)">📲<br>Nagad</div>
+      <div class="method" data-m="binance" onclick="pickMethod(this)">🪙<br>Binance USDT</div>
+    </div>
+    <label class="muted" id="accLabel">bKash নম্বর</label>
+    <input id="accInput" placeholder="01XXXXXXXXX" inputmode="tel">
+    <label class="muted">পরিমাণ (টাকা)</label>
+    <div class="presets">
+      <button class="preset" onclick="setAmt(300)">৳300</button>
+      <button class="preset" onclick="setAmt(500)">৳500</button>
+      <button class="preset" onclick="setAmt(1000)">৳1000</button>
+    </div>
+    <input id="amtInput" type="number" placeholder="300">
+    <button class="btn btn-green" onclick="withdraw()">💵 উইথড্র করুন</button>
+  </div>
+</section>
+
+<!-- প্রোফাইল -->
+<section class="page" id="page-profile">
+  <div class="card profile-head">
+    <div class="avatar" id="profAvatar">R</div>
+    <h2 id="profName">ব্যবহারকারী</h2>
+    <div class="green" id="profUser">@username</div>
+    <div style="margin-top:10px"><span class="pill" id="profId">আইডি: —</span></div>
+  </div>
+  <div class="grid3">
+    <div class="stat"><div class="ico">💰</div><div class="cap">মোট ব্যালেন্স</div><div class="val" id="stBal">৳0</div></div>
+    <div class="stat"><div class="ico">💵</div><div class="cap">টোটাল ডলার</div><div class="val" id="stUsd">$0</div></div>
+    <div class="stat"><div class="ico">👥</div><div class="cap">টোটাল রেফার</div><div class="val" id="stRef">0</div></div>
+    <div class="stat"><div class="ico">🎯</div><div class="cap">টোটাল টাস্ক</div><div class="val" id="stTask">0</div></div>
+    <div class="stat"><div class="ico">💳</div><div class="cap">টোটাল উইথড্র</div><div class="val" id="stWd">৳0</div></div>
+    <div class="stat"><div class="ico">📺</div><div class="cap">টোটাল বিজ্ঞাপন</div><div class="val" id="stAds">0</div></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:10px">📖 কাজের নিয়ম ও শর্তাবলী</h3>
+    <ul class="rules">
+      <li>প্রতিটি অ্যাড সম্পূর্ণ দেখলেই ৳1.00 পাবেন, মাঝপথে বন্ধ করলে টাকা যোগ হবে না।</li>
+      <li>মাইক্রো কাজের প্রুফ সঠিক হতে হবে; ভুল বা নকল প্রুফ দিলে কাজ বাতিল হবে।</li>
+      <li>সর্বনিম্ন উইথড্র ৳300 এবং কমপক্ষে ১০ জন রেফার থাকতে হবে।</li>
+      <li>প্রতি সফল রেফারে ৳20 বোনাস পাবেন। নিজের অ্যাকাউন্ট দিয়ে নিজেকে রেফার করা যাবে না।</li>
+      <li>একজন ব্যবহারকারী একটি অ্যাকাউন্টই ব্যবহার করতে পারবেন; একাধিক অ্যাকাউন্ট ধরা পড়লে ব্যালেন্স বাতিল হতে পারে।</li>
+      <li>উইথড্র রিকোয়েস্টের পর অ্যাডমিন যাচাই করে bKash/Nagad/Binance-এ পেমেন্ট পাঠাবে।</li>
+      <li>ভুল নম্বর বা অ্যাড্রেস দিলে পেমেন্ট হারালে কর্তৃপক্ষ দায়ী থাকবে না।</li>
+    </ul>
+  </div>
+</section>
+
+<nav class="tabbar">
+  <button class="tab active" data-p="home" onclick="go('home')"><span class="ico">🏠</span>হোম</button>
+  <button class="tab" data-p="ads" onclick="go('ads')"><span class="ico">▶️</span>অ্যাড</button>
+  <button class="tab center" data-p="tasks" onclick="go('tasks')"><span class="ico">⇪</span>কাজ</button>
+  <button class="tab" data-p="wallet" onclick="go('wallet')"><span class="ico">👛</span>ওয়ালেট</button>
+  <button class="tab" data-p="profile" onclick="go('profile')"><span class="ico">👤</span>প্রোফাইল</button>
+</nav>
+
+<div class="modal" id="adModal"><div class="box">
+  <div class="big">📺</div>
+  <h3 id="adModalTitle" style="margin:10px 0">অ্যাড চলছে...</h3>
+  <p class="muted" id="adModalText">অনুগ্রহ করে অপেক্ষা করুন</p>
+  <div class="amount green" id="adCount" style="font-size:40px;font-weight:800;margin:12px 0">5</div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== AD CONFIG: ekhane nijer ad network zone ID bosao =====
+   Zone ID khali thakle demo countdown dekhabe (test mode).
+   Monetag: zone id, Gigapub: project id, Adsgram: block id, Adsterra: direct link */
+const AD_CONFIG = {
+  monetag:  { zoneId: "" },
+  gigapub:  { zoneId: "" },
+  adsgram:  { zoneId: "" },
+  adsterra: { zoneId: "" }
+};
+const AD_NETWORKS = [
+  { id:"monetag",  name:"Monetag",  icon:"🟢" },
+  { id:"gigapub",  name:"Gigapub",  icon:"🔵" },
+  { id:"adsgram",  name:"Adsgram",  icon:"🟣" },
+  { id:"adsterra", name:"Adsterra", icon:"🟠" }
+];
+const BOT_USERNAME = "Real_Incone_US_bot"; // notun bot hole ekhane username bodlao
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+const me = {
+  uid: tgUser ? tgUser.id : 100001,                       // demo fallback
+  name: tgUser ? (tgUser.first_name || "") : "Demo User",
+  username: tgUser ? (tgUser.username || "") : "demo_user"
+};
+function referrerId(){
+  const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+  const q = new URLSearchParams(location.search).get("startapp") || "";
+  const m = (sp || q).match(/^ref_(\d+)$/);
+  return m ? parseInt(m[1]) : null;
+}
+let state = null, method = "bkash";
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 3400);
+}
+async function api(path, body){
+  const opt = body ? {method:"POST", headers:{"Content-Type":"application/json"},
+                      body: JSON.stringify(Object.assign({uid:me.uid, name:me.name,
+                        username:me.username, initData: tg ? tg.initData : ""}, body))}
+                   : {};
+  const r = await fetch(path, opt);
+  return r.json();
+}
+function go(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+page).classList.add("active");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.p===page));
+  window.scrollTo(0,0);
+}
+const fmt = n => "৳ " + Number(n).toFixed(2);
+
+function render(){
+  if (!state) return;
+  const s = state;
+  document.getElementById("topName").textContent = me.username ? "@"+me.username : me.name;
+  document.getElementById("topAvatar").textContent = (me.name||"R")[0].toUpperCase();
+  document.getElementById("topBalance").textContent = fmt(s.balance) + " ($"+s.usd.toFixed(4)+")";
+  document.getElementById("homeBalance").textContent = fmt(s.balance);
+  document.getElementById("homeUsd").textContent = "USD ($"+s.usd.toFixed(4)+")";
+  document.getElementById("homeRef").textContent = s.referrals;
+  document.getElementById("homeAds").textContent =
+    Object.values(s.ads_today).reduce((a,b)=>a+b,0);
+  document.getElementById("refBar").style.width =
+    Math.min(100, s.referrals/s.min_referrals*100) + "%";
+  document.getElementById("refProgress").textContent =
+    s.referrals + " / " + s.min_referrals + " রেফার";
+  document.getElementById("walBalance").textContent = fmt(s.balance);
+  document.getElementById("walRef").textContent = s.referrals + " / " + s.min_referrals;
+  document.getElementById("profAvatar").textContent = (me.name||"R")[0].toUpperCase();
+  document.getElementById("profName").textContent = me.name || "ব্যবহারকারী";
+  document.getElementById("profUser").textContent = me.username ? "@"+me.username : "";
+  document.getElementById("profId").textContent = "আইডি: " + me.uid;
+  document.getElementById("stBal").textContent = fmt(s.balance);
+  document.getElementById("stUsd").textContent = "$"+s.usd.toFixed(4);
+  document.getElementById("stRef").textContent = s.referrals;
+  document.getElementById("stTask").textContent = s.tasks_done;
+  document.getElementById("stWd").textContent = fmt(s.total_withdraw);
+  document.getElementById("stAds").textContent = s.total_ads;
+  renderAds();
+}
+function renderAds(){
+  const box = document.getElementById("adList");
+  box.innerHTML = AD_NETWORKS.map(n=>{
+    const seen = state.ads_today[n.id] || 0, lim = state.ad_limits[n.id];
+    const done = seen >= lim;
+    return `<div class="card adcard">
+      <div class="head"><div class="adlogo">${n.icon}</div>
+        <div class="grow"><h3>${n.name}</h3>
+        <div class="muted">প্রতি ভিউ <span class="green">৳${state.ad_reward.toFixed(2)}</span></div></div>
+        <b>${seen}/${lim}</b></div>
+      <div class="bar"><i style="width:${lim?seen/lim*100:0}%"></i></div>
+      <button class="btn btn-green" ${done?"disabled":""} onclick="watchAd('${n.id}')">
+        ${done ? "আজকের লিমিট শেষ" : "▶️ অ্যাড দেখুন"}</button></div>`;
+  }).join("");
+}
+async function loadTasks(){
+  const r = await api("/api/tasks");
+  const box = document.getElementById("taskList");
+  if (!r.ok || !r.tasks.length){ box.innerHTML = '<p class="muted">এখন কোনো কাজ নেই। পরে আবার দেখুন।</p>'; return; }
+  box.innerHTML = r.tasks.map(t=>`<div class="card taskcard">
+    <h3>${t.title} <span class="green">— ৳${Number(t.reward).toFixed(2)}</span></h3>
+    <p class="muted">${t.description||""}</p>
+    ${t.link ? `<p style="margin:8px 0"><a href="${t.link}" target="_blank" rel="noopener">${t.link}</a></p>` : ""}
+    <textarea id="proof-${t.id}" rows="2" placeholder="প্রুফ লিখুন (স্ক্রিনশটের বিবরণ / ইউজারনেম)"></textarea>
+    <button class="btn btn-green" onclick="submitProof(${t.id})">প্রুফ জমা দিন</button></div>`).join("");
+}
+async function submitProof(taskId){
+  const proof = document.getElementById("proof-"+taskId).value.trim();
+  if (!proof) return toast("আগে প্রুফ লিখুন");
+  const r = await api("/api/proof", {task_id:taskId, proof});
+  toast(r.ok ? r.message : r.error);
+  if (r.ok) document.getElementById("proof-"+taskId).value = "";
+}
+function watchAd(network){
+  const cfg = AD_CONFIG[network];
+  const modal = document.getElementById("adModal");
+  document.getElementById("adModalTitle").textContent =
+    network[0].toUpperCase()+network.slice(1) + " অ্যাড চলছে...";
+  document.getElementById("adModalText").textContent = cfg.zoneId
+    ? "অ্যাডটি সম্পূর্ণ দেখুন" : "ডেমো মোড — অ্যাড নেটওয়ার্কের zone ID বসালে আসল অ্যাড দেখাবে";
+  modal.classList.add("show");
+  let left = 5;
+  const c = document.getElementById("adCount");
+  c.textContent = left;
+  const iv = setInterval(async ()=>{
+    left--; c.textContent = Math.max(left,0);
+    if (left <= 0){
+      clearInterval(iv); modal.classList.remove("show");
+      const r = await api("/api/ad-view", {network});
+      if (r.ok){ state = r.me; render(); toast(r.message); }
+      else toast(r.error);
+    }
+  }, 1000);
+}
+function pickMethod(el){
+  document.querySelectorAll(".method").forEach(m=>m.classList.remove("sel"));
+  el.classList.add("sel"); method = el.dataset.m;
+  document.getElementById("accLabel").textContent =
+    method==="binance" ? "Binance USDT অ্যাড্রেস (BEP20)" : (method==="bkash" ? "bKash নম্বর" : "Nagad নম্বর");
+  document.getElementById("accInput").placeholder = method==="binance" ? "0x..." : "01XXXXXXXXX";
+}
+function setAmt(n){ document.getElementById("amtInput").value = n; }
+async function withdraw(){
+  const account = document.getElementById("accInput").value.trim();
+  const amount = parseFloat(document.getElementById("amtInput").value || 0);
+  if (!account) return toast("নম্বর/অ্যাড্রেস দিন");
+  if (!amount) return toast("পরিমাণ লিখুন");
+  const r = await api("/api/withdraw", {method, account, amount});
+  if (r.ok){ state = r.me; render(); }
+  toast(r.ok ? r.message : r.error);
+}
+function copyRef(){
+  const link = "https://t.me/" + BOT_USERNAME + "?startapp=ref_" + me.uid;
+  if (navigator.clipboard) navigator.clipboard.writeText(link);
+  toast("রেফার লিংক কপি হয়েছে: " + link);
+}
+(async function init(){
+  const r = await api("/api/register", {referrer: referrerId()});
+  if (r.ok){ state = r.me; render(); }
+  loadTasks();
+})();
+</script>
+</body>
+</html>
