@@ -264,7 +264,7 @@
 const AD_CONFIG = {
   monetag:  { zoneId: "12601132" },
   adsgram:  { zoneId: "12601132" },
-  adsterra: { zoneId: "" }
+  adsterra: { zoneId: "direct", link: "https://asiafilm.org/4/9afaae8588f741b43a562aad3fb08fb0" }
 };
 const AD_NETWORKS = [
   { id:"monetag",  name:"Monetag Ads",  icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:38px;height:38px"><path d="M8 5.5v13l11-6.5z" fill="#2f6fed" stroke="#2f6fed"/></svg>', badge:"High CPM", cls:"blue" },
@@ -378,6 +378,26 @@ async function watchAd(network){
   if (network === "youtube"){ toast("YouTube ভিডিও শীঘ্রই আসছে"); return; }
   const cfg = AD_CONFIG[network];
   if (!cfg.zoneId){ toast("এই অ্যাড নেটওয়ার্ক এখনো চালু হয়নি, শীঘ্রই আসছে"); return; }
+  if (network === "adsterra" && cfg.link){
+    if (tg && tg.openLink) tg.openLink(cfg.link); else window.open(cfg.link, "_blank");
+    const modal = document.getElementById("adModal");
+    document.getElementById("adModalTitle").textContent = "Adsterra অ্যাড চলছে...";
+    document.getElementById("adModalText").textContent = "অ্যাড পেজটি খুলেছে — ১৫ সেকেন্ড অপেক্ষা করে অ্যাপে ফিরে আসুন";
+    modal.classList.add("show");
+    let left = 15;
+    const c = document.getElementById("adCount");
+    c.textContent = left;
+    const iv = setInterval(async ()=>{
+      left--; c.textContent = Math.max(left,0);
+      if (left <= 0){
+        clearInterval(iv); modal.classList.remove("show");
+        const r = await api("/api/ad-view", {network});
+        if (r.ok){ state = r.me; render(); toast(r.message); }
+        else toast(r.error);
+      }
+    }, 1000);
+    return;
+  }
   if ((network === "monetag" || network === "adsgram") && cfg.zoneId && typeof window["show_"+cfg.zoneId] === "function"){
     try {
       if (network === "adsgram"){ await window["show_"+cfg.zoneId]('pop'); }
