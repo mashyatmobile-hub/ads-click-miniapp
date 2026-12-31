@@ -148,12 +148,12 @@
   <div class="card rowcard" onclick="copyRef()" style="cursor:pointer">
     <div style="font-size:30px">🧑‍🤝‍🧑</div>
     <div class="grow"><h3>বন্ধুদের রেফার করুন</h3>
-      <div class="muted">প্রতি রেফারে <span class="green">৳20</span> বোনাস — লিংক কপি করতে ট্যাপ করুন</div></div>
+      <div class="muted">প্রতি রেফারে <span class="green">৳2</span> বোনাস — লিংক কপি করতে ট্যাপ করুন</div></div>
     <div class="green" style="font-size:22px">›</div>
   </div>
   <div class="card">
     <h3>🎯 রেফার টার্গেট রিওয়ার্ড</h3>
-    <p class="muted" style="margin-top:6px">১০ জন রেফার পূরণ করলেই উইথড্র আনলক হবে। প্রতি রেফারে ৳20 বোনাস সরাসরি ব্যালেন্সে যোগ হয়।</p>
+    <p class="muted" style="margin-top:6px">১০ জন রেফার পূরণ করলেই উইথড্র আনলক হবে। প্রতি রেফারে ৳2 বোনাস সরাসরি ব্যালেন্সে যোগ হয়।</p>
     <div class="bar"><i id="refBar" style="width:0%"></i></div>
     <div class="muted" id="refProgress">0 / 10 রেফার</div>
   </div>
@@ -177,7 +177,7 @@
   <h2 class="sec">👛 ওয়ালেট</h2>
   <div class="card">
     <div class="cond"><span>মোট ব্যালেন্স</span><b class="green" id="walBalance">৳ 0.00</b></div>
-    <div class="cond"><span>সর্বনিম্ন উইথড্র</span><b>৳300</b></div>
+    <div class="cond"><span>সর্বনিম্ন উইথড্র</span><b>৳50</b></div>
     <div class="cond"><span>রেফার শর্ত (কমপক্ষে ১০ জন)</span><b id="walRef">0 / 10</b></div>
   </div>
   <div class="card">
@@ -191,11 +191,11 @@
     <input id="accInput" placeholder="01XXXXXXXXX" inputmode="tel">
     <label class="muted">পরিমাণ (টাকা)</label>
     <div class="presets">
-      <button class="preset" onclick="setAmt(300)">৳300</button>
-      <button class="preset" onclick="setAmt(500)">৳500</button>
-      <button class="preset" onclick="setAmt(1000)">৳1000</button>
+      <button class="preset" onclick="setAmt(50)">৳50</button>
+      <button class="preset" onclick="setAmt(100)">৳100</button>
+      <button class="preset" onclick="setAmt(200)">৳200</button>
     </div>
-    <input id="amtInput" type="number" placeholder="300">
+    <input id="amtInput" type="number" placeholder="50">
     <button class="btn btn-green" onclick="withdraw()">💵 উইথড্র করুন</button>
   </div>
 </section>
@@ -222,8 +222,8 @@
     <ul class="rules">
       <li>প্রতিটি অ্যাড সম্পূর্ণ দেখলেই ৳1.00 পাবেন, মাঝপথে বন্ধ করলে টাকা যোগ হবে না।</li>
       <li>মাইক্রো কাজের প্রুফ সঠিক হতে হবে; ভুল বা নকল প্রুফ দিলে কাজ বাতিল হবে।</li>
-      <li>সর্বনিম্ন উইথড্র ৳300 এবং কমপক্ষে ১০ জন রেফার থাকতে হবে।</li>
-      <li>প্রতি সফল রেফারে ৳20 বোনাস পাবেন। নিজের অ্যাকাউন্ট দিয়ে নিজেকে রেফার করা যাবে না।</li>
+      <li>সর্বনিম্ন উইথড্র ৳50 এবং কমপক্ষে ১০ জন রেফার থাকতে হবে।</li>
+      <li>প্রতি সফল রেফারে ৳2 বোনাস পাবেন। নিজের অ্যাকাউন্ট দিয়ে নিজেকে রেফার করা যাবে না।</li>
       <li>একজন ব্যবহারকারী একটি অ্যাকাউন্টই ব্যবহার করতে পারবেন; একাধিক অ্যাকাউন্ট ধরা পড়লে ব্যালেন্স বাতিল হতে পারে।</li>
       <li>উইথড্র রিকোয়েস্টের পর অ্যাডমিন যাচাই করে bKash/Nagad/Binance-এ পেমেন্ট পাঠাবে।</li>
       <li>ভুল নম্বর বা অ্যাড্রেস দিলে পেমেন্ট হারালে কর্তৃপক্ষ দায়ী থাকবে না।</li>
